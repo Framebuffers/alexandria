@@ -1,0 +1,22 @@
+{
+  "search": {"service": ""},
+  "normIds": {"service": "", "timeoutSeconds": 60},
+  "changes": {"service": ""},
+  "categories": {"service": ""},
+  "committeeNorms": {"service": ""},
+  "groups": {"service": ""},
+  "groupNorms": {"service": "", "timeoutSeconds": 60},
+  "versions": {"service": ""},
+  "articles": {"service": ""},
+  "tree": {"service": ""},
+  "relationships": {"service": ""},
+  "billOrigin": {"service": ""},
+  "billAlterations": {"service": ""},
+  "dof": {"service": ""},
+  "normHtml": {"service": "", "timeoutSeconds": 60},
+  "normPdf": {"service": "", "timeoutSeconds": 60},
+  "normJson": {"service": "", "timeoutSeconds": 60},
+  "normXml": {"service": "", "timeoutSeconds": 60},
+  "latest": {"service": ""},
+  "summaries": {"service": ""}
+}

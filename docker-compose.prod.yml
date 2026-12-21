@@ -1,0 +1,54 @@
+# Prod: the base (app + db) plus the other processes Laravel needs, each in its own container.
+# ./setup uses this file. By hand:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Required in .env (or the shell): APP_KEY, POSTGRES_PASSWORD.
+x-hardening: &hardening
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: always
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  app:
+    <<: *hardening
+    image: alexandria-app
+
+  # ./app queue:work. Restarts on its own after a deploy, since the stack is rebuilt.
+  worker:
+    <<: *hardening
+    extends: {file: docker-compose.yml, service: app}
+    image: alexandria-app
+    pull_policy: never
+    build: !reset null
+    entrypoint: []
+    command: ["./app", "queue:work"]
+    ports: !reset []
+    healthcheck: {disable: true}
+    depends_on:
+      app: {condition: service_healthy}
+
+  # Runs the due scheduled tasks at the start of every minute.
+  scheduler:
+    <<: *hardening
+    extends: {file: docker-compose.yml, service: app}
+    image: alexandria-app
+    pull_policy: never
+    build: !reset null
+    entrypoint: []
+    command: ["./app", "schedule:work"]
+    ports: !reset []
+    healthcheck: {disable: true}
+    depends_on:
+      app: {condition: service_healthy}
+
+  db:
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD for prod}

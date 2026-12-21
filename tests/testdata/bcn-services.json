@@ -1,0 +1,22 @@
+{
+  "search": {"service": "test-search"},
+  "normIds": {"service": "test-normIds", "timeoutSeconds": 60},
+  "changes": {"service": "test-changes"},
+  "categories": {"service": "test-categories"},
+  "committeeNorms": {"service": "test-committeeNorms"},
+  "groups": {"service": "test-groups"},
+  "groupNorms": {"service": "test-groupNorms", "timeoutSeconds": 60},
+  "versions": {"service": "test-versions"},
+  "articles": {"service": "test-articles"},
+  "tree": {"service": "test-tree"},
+  "relationships": {"service": "test-relationships"},
+  "billOrigin": {"service": "test-billOrigin"},
+  "billAlterations": {"service": "test-billAlterations"},
+  "dof": {"service": "test-dof"},
+  "normHtml": {"service": "test-normHtml", "timeoutSeconds": 60},
+  "normPdf": {"service": "test-normPdf", "timeoutSeconds": 60},
+  "normJson": {"service": "test-normJson", "timeoutSeconds": 60},
+  "normXml": {"service": "test-normXml", "timeoutSeconds": 60},
+  "latest": {"service": "test-latest"},
+  "summaries": {"service": "test-summaries"}
+}

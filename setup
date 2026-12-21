@@ -1,0 +1,74 @@
+#!/bin/sh
+# One-command install: checks the tools, creates .env on the first run, builds and starts the
+# stack (app, database, queue worker and scheduler), and waits until the server answers. Safe to
+# run again; it never replaces an existing .env.
+set -eu
+
+cd "$(dirname "$0")"
+
+fail() {
+	printf 'setup: %s\n' "$1" >&2
+	exit 1
+}
+
+command -v docker >/dev/null 2>&1 || fail "docker is not installed."
+docker compose version >/dev/null 2>&1 || fail "docker compose is not available."
+
+# The Dockerfile copies this file into the image, and the app refuses to start without it.
+if [ ! -f bcn-services.json ]; then
+	cp bcn-services.example.json bcn-services.json
+	fail "created bcn-services.json. Fill in the service number of each operation, then run ./setup again."
+fi
+if grep -q '"service": *""' bcn-services.json; then
+	fail "bcn-services.json still has empty service numbers. Fill them in, then run ./setup again."
+fi
+
+if [ ! -f .env ]; then
+	cp .env.prod.example .env
+	chmod 600 .env
+
+	# Neither value is printed. A database password changed after the first start no longer
+	# matches the stored data, so these are only written here, when .env is new.
+	password=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n')
+
+	# Compose will not load without APP_KEY and POSTGRES_PASSWORD, and .env has neither yet. Neither
+	# is used to build the image or to make a key, so a placeholder is enough for these two commands.
+	APP_KEY=x POSTGRES_PASSWORD=x docker compose build app >/dev/null
+	key=$(APP_KEY=x POSTGRES_PASSWORD=x docker compose run --rm --no-deps --entrypoint ./app app key:generate --show | tail -n 1 | tr -d '\r')
+	[ -n "$key" ] || fail "could not generate APP_KEY."
+
+	# base64 holds no "|", and the password is hex, so "|" is a safe sed delimiter.
+	sed -i.bak \
+		-e "s|^APP_KEY=.*|APP_KEY='$key'|" \
+		-e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD='$password'|" \
+		.env
+	rm -f .env.bak
+	echo "setup: created .env with a new APP_KEY and database password."
+fi
+
+# The prod file adds the queue worker and the scheduler, and hardens the containers.
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+# A value in the shell wins over .env, as it does for compose.
+port=${APP_PORT:-$(sed -n 's/^APP_PORT=//p' .env | tr -d "'\"" | head -n 1)}
+port=${port:-8000}
+
+printf 'setup: waiting for the server'
+for _ in $(seq 60); do
+	if docker compose exec -T app wget -qO- http://127.0.0.1:8000/up >/dev/null 2>&1; then
+		echo
+		break
+	fi
+	printf '.'
+	sleep 2
+done
+docker compose exec -T app wget -qO- http://127.0.0.1:8000/up >/dev/null 2>&1 || fail "the server did not start. Run: docker compose logs app"
+
+echo "setup: ready at http://localhost:$port"
+
+# The first account holds the BCN key. With a terminal it is created here; without one, in the browser.
+if [ -t 0 ] && [ -t 1 ]; then
+	docker compose exec app ./app vault:setup
+else
+	echo "setup: open http://localhost:$port/setup to create the first account."
+fi

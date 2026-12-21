@@ -1,0 +1,53 @@
+# Bring up:   docker compose up -d --build
+# Bring down: docker compose down        (add -v to also delete the database volume)
+#
+# Set ALEXANDRIA_ENV_FILE to read another env file, e.g. ALEXANDRIA_ENV_FILE=.env.dev. The default is .env.
+# APP_KEY and POSTGRES_PASSWORD must be set. Generate a key with:
+#   APP_KEY=x POSTGRES_PASSWORD=x docker compose run --rm --no-deps --entrypoint ./app app key:generate --show
+services:
+  app:
+    build: .
+    ports:
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-8000}:8000"
+    env_file:
+      - path: ${ALEXANDRIA_ENV_FILE:-.env}
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL:-http://localhost:8000}
+      APP_KEY: ${APP_KEY:?set APP_KEY, see the comment at the top of docker-compose.yml}
+      DATABASE_URL: postgres://${POSTGRES_USER:-alexandria}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD, see the comment at the top of docker-compose.yml}@db:5432/${POSTGRES_DB:-alexandria}?sslmode=disable
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/up"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    volumes:
+      - storage:/srv/app/storage
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-alexandria}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD, see the comment at the top of docker-compose.yml}
+      POSTGRES_DB: ${POSTGRES_DB:-alexandria}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage:

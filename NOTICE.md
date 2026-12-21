@@ -1,0 +1,46 @@
+# Notice
+
+Alexandria is free software under the GNU Affero General Public License, version 3 only. The full text is in `LICENSE.md`.
+
+Copyright (C) 2026 Framebuffer (Sebastian Torres Sagredo)
+
+Some parts come from other sources and keep their own terms. They are listed here.
+
+## Laravel for Go starter (MIT)
+
+This project started from the Laravel for Go starter application. The files that came from it, such as the `.agents/skills/` folder, the build and tooling configuration (`vite.config.ts`, `tsconfig.json`) and the storage placeholders, are under the MIT licence below. The framework this project depends on, `go.laravel.com`, is under the same licence.
+
+Where a starter file was later changed, the changes are under the AGPL and the file as a whole keeps this notice.
+
+```
+The MIT License (MIT)
+
+Copyright (c) Laravel Holdings Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+```
+
+## Other dependencies
+
+Go and JavaScript dependencies keep their own licences. Their licence texts are in their packages. The direct Go dependencies are `go.laravel.com` (MIT), `golang.org/x/crypto` and `golang.org/x/net` (BSD 3-Clause).
+
+## BCN data
+
+The data that the BCN serves through its API is not part of this repository and is not under any of the licences above. The Biblioteca del Congreso Nacional de Chile publishes it under CC BY-NC-ND 4.0: credit the BCN, do not use it commercially, and do not alter it. This project is not made or endorsed by the BCN.
