@@ -4,7 +4,7 @@
 # App: http://localhost:8000 (Vite dev server on :5173).
 # After changing package.json, rebuild with --build and `down -v` the node_modules volume.
 services:
-  app:
+  alexandria-app:
     build:
       context: .
       target: dev
@@ -25,13 +25,13 @@ services:
       disable: true
 
   # Runs scheduled tasks every minute; waits for the app so migrations are done.
-  scheduler:
-    extends: {file: docker-compose.yml, service: app}
+  alexandria-scheduler:
+    extends: {file: docker-compose.yml, service: alexandria-app}
     build:
       context: .
       target: dev
     entrypoint: []
-    command: sh -c "until wget -qO- http://app:8000/up >/dev/null 2>&1; do sleep 2; done; go run ./cmd/alexandria schedule:work"
+    command: sh -c "until wget -qO- http://alexandria-app:8000/up >/dev/null 2>&1; do sleep 2; done; go run ./cmd/alexandria schedule:work"
     environment:
       APP_ENV: local
       APP_DEBUG: "true"

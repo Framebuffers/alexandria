@@ -3,9 +3,9 @@
 #
 # Set ALEXANDRIA_ENV_FILE to read another env file, e.g. ALEXANDRIA_ENV_FILE=.env.dev. The default is .env.
 # APP_KEY and POSTGRES_PASSWORD must be set. Generate a key with:
-#   APP_KEY=x POSTGRES_PASSWORD=x docker compose run --rm --no-deps --entrypoint ./app app key:generate --show
+#   APP_KEY=x POSTGRES_PASSWORD=x docker compose run --rm --no-deps --entrypoint ./app alexandria-app key:generate --show
 services:
-  app:
+  alexandria-app:
     build: .
     ports:
       - "${APP_BIND:-0.0.0.0}:${APP_PORT:-8000}:8000"
@@ -17,11 +17,11 @@ services:
       APP_DEBUG: ${APP_DEBUG:-false}
       APP_URL: ${APP_URL:-http://localhost:8000}
       APP_KEY: ${APP_KEY:?set APP_KEY, see the comment at the top of docker-compose.yml}
-      DATABASE_URL: postgres://${POSTGRES_USER:-alexandria}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD, see the comment at the top of docker-compose.yml}@db:5432/${POSTGRES_DB:-alexandria}?sslmode=disable
+      DATABASE_URL: postgres://${POSTGRES_USER:-alexandria}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD, see the comment at the top of docker-compose.yml}@alexandria-db:5432/${POSTGRES_DB:-alexandria}?sslmode=disable
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: "8000"
     depends_on:
-      db:
+      alexandria-db:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/up"]
@@ -33,7 +33,7 @@ services:
       - storage:/srv/app/storage
     restart: unless-stopped
 
-  db:
+  alexandria-db:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-alexandria}

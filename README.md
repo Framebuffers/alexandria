@@ -21,7 +21,7 @@ Necesitas Docker con Compose y una clave de la BCN.
 
 La BCN limita cada clave a una cantidad diaria de solicitudes (unas 500 al momento de escribir esto). Revisa los términos de la BCN para ver el límite actual.
 
-La configuración vive en `.env`. Después de cambiarlo, ejecuta `docker compose up -d` para aplicar el cambio. Registros: `docker compose logs -f app` (o `worker`, `scheduler`).
+La configuración vive en `.env`. Después de cambiarlo, ejecuta `docker compose up -d` para aplicar el cambio. Registros: `docker compose logs -f alexandria-app` (o `alexandria-worker`, `alexandria-scheduler`).
 
 ## Detrás de un proxy inverso
 
